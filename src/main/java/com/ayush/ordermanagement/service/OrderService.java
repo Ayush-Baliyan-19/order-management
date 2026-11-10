@@ -1,8 +1,12 @@
 package com.ayush.ordermanagement.service;
 
-import com.ayush.ordermanagement.domain.Order.Order;
+import com.ayush.ordermanagement.dto.Order.request.CreateOrderRequest;
+import com.ayush.ordermanagement.dto.Order.response.CreateOrderResponse;
+import com.ayush.ordermanagement.dto.Order.response.OrderResponse;
 
 public interface OrderService {
-    Order createOrder();
-    Order getOrder();
+
+    CreateOrderResponse createOrder(CreateOrderRequest request);
+
+    OrderResponse getOrder(String orderId);
 }

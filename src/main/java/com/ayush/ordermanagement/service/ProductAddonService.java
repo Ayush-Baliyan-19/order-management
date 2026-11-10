@@ -1,10 +1,12 @@
 package com.ayush.ordermanagement.service;
 
-import com.ayush.ordermanagement.domain.ProductAddon.ProductAddon;
+import com.ayush.ordermanagement.dto.ProductAddon.request.CreateProductAddonRequest;
+import com.ayush.ordermanagement.dto.ProductAddon.response.CreateProductAddonResponse;
+import com.ayush.ordermanagement.dto.ProductAddon.response.ProductAddonResponse;
 
 public interface ProductAddonService {
 
-    ProductAddon createProductAddon();
+    CreateProductAddonResponse createProductAddon(CreateProductAddonRequest request);
 
-    ProductAddon getProductAddon();
+    ProductAddonResponse getProductAddon(Integer addonId);
 }

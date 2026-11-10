@@ -1,56 +1,79 @@
-
 package com.ayush.ordermanagement.dao;
 
 import com.ayush.ordermanagement.domain.Order.Order;
-import org.jdbi.v3.sqlobject.customizer.Bind;
-import org.jdbi.v3.sqlobject.customizer.BindBean;
-import org.jdbi.v3.sqlobject.config.RegisterConstructorMapper;
-import org.jdbi.v3.sqlobject.statement.SqlQuery;
-import org.jdbi.v3.sqlobject.statement.SqlUpdate;
+import com.ayush.ordermanagement.domain.Order.OrderStatus;
+import com.ayush.ordermanagement.mapper.OrderJsonMapper;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.jdbi.v3.core.Handle;
+import org.jdbi.v3.core.Jdbi;
+import org.springframework.stereotype.Repository;
+
+import java.sql.Timestamp;
 import java.util.Optional;
 
-@RegisterConstructorMapper(Order.class)
-public interface OrderDao {
+@Repository
+@RequiredArgsConstructor
+public class OrderDao {
 
-    @SqlUpdate("""
+    private final Jdbi jdbi;
+    private final OrderJsonMapper orderJsonMapper;
+
+    public void createOrder(Handle handle, Order order) {
+        handle.createUpdate("""
         INSERT INTO orders (
             order_id,
-            order_items,
+            status,
             shipping_details,
-            cart_total,
+            total_amount,
             created_at
         )
         VALUES (
             :orderId,
-            :orderItems,
-            :shippingDetails,
-            :cartTotal,
+            :status,
+            CAST(:shippingDetails AS JSON),
+            :totalAmount,
             :createdAt
         )
         """)
-    void createOrder(@BindBean Order order);
+                .bind("orderId", order.getOrderId())
+                .bind("status", order.getStatus().name())
+                .bind("shippingDetails",
+                        orderJsonMapper.toShippingDetailsJson(order.getShippingDetails()))
+                .bind("totalAmount", order.getCartTotal())
+                .bind("createdAt", Timestamp.valueOf(order.getCreatedAt()))
+                .execute();
+    }
 
-    @SqlQuery("""
-        SELECT order_id,
-               order_items,
-               shipping_details,
-               cart_total,
-               created_at
-        FROM orders
-        WHERE order_id = :orderId
-        """)
-    Optional<Order> getOrderById(@Bind("orderId") String orderId);
+    public Optional<Order> getOrderById(String orderId) {
 
-    @SqlQuery("""
-        SELECT order_id,
-               order_items,
-               shipping_details,
-               cart_total,
-               created_at
-        FROM orders
-        ORDER BY created_at DESC
-        """)
-    List<Order> getAllOrders();
+        return jdbi.withHandle(handle ->
+                handle.createQuery("""
+                SELECT
+                    order_id,
+                    status,
+                    shipping_details,
+                    total_amount,
+                    created_at
+                FROM orders
+                WHERE order_id = :orderId
+                """)
+                        .bind("orderId", orderId)
+                        .map((rs, ctx) -> Order.builder()
+                                .orderId(rs.getString("order_id"))
+                                .status(OrderStatus.valueOf(rs.getString("status")))
+                                .shippingDetails(
+                                        orderJsonMapper.toShippingDetails(
+                                                rs.getString("shipping_details")
+                                        )
+                                )
+                                .cartTotal(rs.getInt("total_amount"))
+                                .createdAt(
+                                        rs.getTimestamp("created_at").toLocalDateTime()
+                                )
+                                .build()
+                        )
+                        .findOne()
+        );
+    }
 }

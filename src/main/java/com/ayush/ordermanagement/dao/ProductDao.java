@@ -1,10 +1,10 @@
-
 package com.ayush.ordermanagement.dao;
 
 import com.ayush.ordermanagement.domain.Product.Product;
 import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
 import org.jdbi.v3.sqlobject.customizer.Bind;
 import org.jdbi.v3.sqlobject.customizer.BindBean;
+import org.jdbi.v3.sqlobject.statement.GetGeneratedKeys;
 import org.jdbi.v3.sqlobject.statement.SqlQuery;
 import org.jdbi.v3.sqlobject.statement.SqlUpdate;
 
@@ -16,24 +16,28 @@ public interface ProductDao {
 
     @SqlUpdate("""
         INSERT INTO products (
-            product_id,
             name,
             description,
             current_price,
             is_active
         )
         VALUES (
-            :productId,
             :name,
             :description,
             :currentPrice,
             :isActive
         )
         """)
-    int createProduct(@BindBean Product product);
+    @GetGeneratedKeys("product_id")
+    Integer createProduct(@BindBean Product product);
 
     @SqlQuery("""
-        SELECT *
+        SELECT
+            product_id AS productId,
+            name,
+            description,
+            current_price AS currentPrice,
+            is_active AS isActive
         FROM products
         WHERE product_id = :productId
         """)
@@ -42,9 +46,14 @@ public interface ProductDao {
     );
 
     @SqlQuery("""
-        SELECT *
+        SELECT
+            product_id AS productId,
+            name,
+            description,
+            current_price AS currentPrice,
+            is_active AS isActive
         FROM products
-        WHERE is_active = true
+        WHERE is_active = TRUE
         """)
     List<Product> getAllActiveProducts();
 
@@ -60,7 +69,7 @@ public interface ProductDao {
 
     @SqlUpdate("""
         UPDATE products
-        SET is_active = false
+        SET is_active = FALSE
         WHERE product_id = :productId
         """)
     int deactivateProduct(

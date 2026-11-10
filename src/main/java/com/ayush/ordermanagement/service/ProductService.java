@@ -1,12 +1,12 @@
 package com.ayush.ordermanagement.service;
 
-import com.ayush.ordermanagement.domain.Product.Product;
+import com.ayush.ordermanagement.dto.Product.request.CreateProductRequest;
+import com.ayush.ordermanagement.dto.Product.response.CreateProductResponse;
+import com.ayush.ordermanagement.dto.Product.response.ProductResponse;
 
 public interface ProductService {
 
-    public Product createProduct();
+    CreateProductResponse createProduct(CreateProductRequest request);
 
-    public Product getProduct();
-
+    ProductResponse getProduct(Integer productId);
 }
-

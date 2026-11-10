@@ -1,9 +1,17 @@
 package com.ayush.ordermanagement.domain.Order;
 
+import lombok.*;
+
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ShippingDetails {
-    String recipientName;
-    String phone;
-    String addressLine;
-    String city;
-    String postalCode;
+
+    private String recipientName;
+    private String phone;
+    private String addressLine;
+    private String city;
+    private String postalCode;
 }

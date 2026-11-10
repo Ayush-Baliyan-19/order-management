@@ -1,13 +1,22 @@
 package com.ayush.ordermanagement.domain.Order;
 
 import com.ayush.ordermanagement.domain.OrderItem.OrderItem;
+import lombok.*;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.List;
 
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Order {
-    String orderId;
-    OrderStatus status;
-    OrderItem[] items;
-    Integer cartTotal;
-    Timestamp createdAt;
+
+    private String orderId;
+    private OrderStatus status;
+    private List<OrderItem> items;
+    private Integer cartTotal;
+    private ShippingDetails shippingDetails;
+    private LocalDateTime createdAt;
 }

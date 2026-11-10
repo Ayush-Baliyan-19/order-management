@@ -1,14 +1,18 @@
 package com.ayush.ordermanagement.domain.OrderItem;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@Data
+import java.util.List;
+
+@Getter
+@Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductSnapshot {
-    String name;
-    String description;
-    Integer unitPrice;
+
+    private String name;
+    private String description;
+    private Integer unitPrice;
+    private List<AddonSnapshot> addons;
 }

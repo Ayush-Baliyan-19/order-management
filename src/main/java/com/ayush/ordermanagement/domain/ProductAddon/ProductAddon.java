@@ -1,17 +1,18 @@
 package com.ayush.ordermanagement.domain.ProductAddon;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class ProductAddon {
-    String productId;
-    String addonId;
-    String name;
-    String description;
-    String currentPrice;
-    Boolean isActive;
+
+    private Integer productId;
+    private Integer addonId;
+    private String name;
+    private String description;
+    private Integer currentPrice;
+    private Boolean isActive;
 }

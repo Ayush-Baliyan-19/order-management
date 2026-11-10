@@ -1,18 +1,18 @@
 package com.ayush.ordermanagement.domain.OrderItem;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrderItem {
-    String productId;
-    Integer quantity;
-    ProductSnapshot productSnapshot;
-    Addons addons;
-    Integer itemTotal;
+
+    private Integer orderItemId;
+    private String orderId;
+    private Integer productId;
+    private Integer quantity;
+    private ProductSnapshot productSnapshot;
+    private Integer itemTotal;
 }

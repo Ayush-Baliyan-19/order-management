@@ -1,10 +1,10 @@
-
 package com.ayush.ordermanagement.dao;
 
 import com.ayush.ordermanagement.domain.ProductAddon.ProductAddon;
 import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
 import org.jdbi.v3.sqlobject.customizer.Bind;
 import org.jdbi.v3.sqlobject.customizer.BindBean;
+import org.jdbi.v3.sqlobject.statement.GetGeneratedKeys;
 import org.jdbi.v3.sqlobject.statement.SqlQuery;
 import org.jdbi.v3.sqlobject.statement.SqlUpdate;
 
@@ -17,7 +17,6 @@ public interface ProductAddonDao {
     @SqlUpdate("""
         INSERT INTO product_addons (
             product_id,
-            addon_id,
             name,
             description,
             current_price,
@@ -25,48 +24,61 @@ public interface ProductAddonDao {
         )
         VALUES (
             :productId,
-            :addonId,
             :name,
             :description,
             :currentPrice,
             :isActive
         )
         """)
-    void createProductAddon(@BindBean ProductAddon addon);
+    @GetGeneratedKeys("addon_id")
+    Integer createProductAddon(@BindBean ProductAddon addon);
 
     @SqlQuery("""
-        SELECT product_id, addon_id, name, description,
-               current_price, is_active
+        SELECT
+            product_id AS productId,
+            addon_id AS addonId,
+            name,
+            description,
+            current_price AS currentPrice,
+            is_active AS isActive
         FROM product_addons
-        WHERE product_id = :productId
-          AND addon_id = :addonId
+        WHERE addon_id = :addonId
         """)
     Optional<ProductAddon> getProductAddon(
-            @Bind("productId") String productId,
-            @Bind("addonId") String addonId
+            @Bind("addonId") Integer addonId
     );
 
     @SqlQuery("""
-        SELECT product_id, addon_id, name, description,
-               current_price, is_active
+        SELECT
+            product_id AS productId,
+            addon_id AS addonId,
+            name,
+            description,
+            current_price AS currentPrice,
+            is_active AS isActive
         FROM product_addons
         WHERE product_id = :productId
         ORDER BY addon_id
         """)
     List<ProductAddon> getAddonsByProductId(
-            @Bind("productId") String productId
+            @Bind("productId") Integer productId
     );
 
     @SqlQuery("""
-        SELECT product_id, addon_id, name, description,
-               current_price, is_active
+        SELECT
+            product_id AS productId,
+            addon_id AS addonId,
+            name,
+            description,
+            current_price AS currentPrice,
+            is_active AS isActive
         FROM product_addons
         WHERE product_id = :productId
-          AND is_active = true
+          AND is_active = TRUE
         ORDER BY addon_id
         """)
     List<ProductAddon> getActiveAddonsByProductId(
-            @Bind("productId") String productId
+            @Bind("productId") Integer productId
     );
 
     @SqlUpdate("""
@@ -75,19 +87,16 @@ public interface ProductAddonDao {
             description = :description,
             current_price = :currentPrice,
             is_active = :isActive
-        WHERE product_id = :productId
-          AND addon_id = :addonId
+        WHERE addon_id = :addonId
         """)
     int updateProductAddon(@BindBean ProductAddon addon);
 
     @SqlUpdate("""
         UPDATE product_addons
-        SET is_active = false
-        WHERE product_id = :productId
-          AND addon_id = :addonId
+        SET is_active = FALSE
+        WHERE addon_id = :addonId
         """)
     int deactivateProductAddon(
-            @Bind("productId") String productId,
-            @Bind("addonId") String addonId
+            @Bind("addonId") Integer addonId
     );
 }
