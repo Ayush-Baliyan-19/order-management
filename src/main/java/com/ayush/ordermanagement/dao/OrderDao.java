@@ -1,79 +1,72 @@
+
 package com.ayush.ordermanagement.dao;
 
 import com.ayush.ordermanagement.domain.Order.Order;
-import com.ayush.ordermanagement.domain.Order.OrderStatus;
-import com.ayush.ordermanagement.mapper.OrderJsonMapper;
-
-import lombok.RequiredArgsConstructor;
+import com.ayush.ordermanagement.domain.Order.ShippingDetails;
 import org.jdbi.v3.core.Handle;
-import org.jdbi.v3.core.Jdbi;
-import org.springframework.stereotype.Repository;
+import org.jdbi.v3.json.Json;
+import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
+import org.jdbi.v3.sqlobject.customizer.Bind;
+import org.jdbi.v3.sqlobject.statement.SqlQuery;
+import org.jdbi.v3.sqlobject.statement.SqlUpdate;
 
 import java.sql.Timestamp;
 import java.util.Optional;
 
-@Repository
-@RequiredArgsConstructor
-public class OrderDao {
+@RegisterBeanMapper(Order.class)
+public interface OrderDao {
 
-    private final Jdbi jdbi;
-    private final OrderJsonMapper orderJsonMapper;
+    @SqlUpdate("""
+            INSERT INTO orders (
+                order_id,
+                status,
+                shipping_details,
+                total_amount,
+                created_at
+            )
+            VALUES (
+                :orderId,
+                :status,
+                :shippingDetails,
+                :totalAmount,
+                :createdAt
+            )
+            """)
+    void createOrder(
+            @Bind("orderId") String orderId,
+            @Bind("status") String status,
+            @Bind("shippingDetails") @Json ShippingDetails shippingDetails,
+            @Bind("totalAmount") Integer totalAmount,
+            @Bind("createdAt") Timestamp createdAt
+    );
 
-    public void createOrder(Handle handle, Order order) {
-        handle.createUpdate("""
-        INSERT INTO orders (
-            order_id,
-            status,
-            shipping_details,
-            total_amount,
-            created_at
-        )
-        VALUES (
-            :orderId,
-            :status,
-            CAST(:shippingDetails AS JSON),
-            :totalAmount,
-            :createdAt
-        )
-        """)
-                .bind("orderId", order.getOrderId())
-                .bind("status", order.getStatus().name())
-                .bind("shippingDetails",
-                        orderJsonMapper.toShippingDetailsJson(order.getShippingDetails()))
-                .bind("totalAmount", order.getCartTotal())
-                .bind("createdAt", Timestamp.valueOf(order.getCreatedAt()))
-                .execute();
+    @SqlQuery("""
+            SELECT
+                order_id,
+                status,
+                shipping_details,
+                total_amount AS cart_total,
+                created_at
+            FROM orders
+            WHERE order_id = :orderId
+            """)
+    Optional<Order> getOrderById(
+            @Bind("orderId") String orderId
+    );
+
+    default void createOrder(Handle handle, Order order) {
+        OrderDao dao = handle.attach(OrderDao.class);
+
+        dao.createOrder(
+                order.getOrderId(),
+                order.getStatus().name(),
+                order.getShippingDetails(),
+                order.getCartTotal(),
+                Timestamp.valueOf(order.getCreatedAt())
+        );
     }
 
-    public Optional<Order> getOrderById(String orderId) {
-
-        return jdbi.withHandle(handle ->
-                handle.createQuery("""
-                SELECT
-                    order_id,
-                    status,
-                    shipping_details,
-                    total_amount,
-                    created_at
-                FROM orders
-                WHERE order_id = :orderId
-                """)
-                        .bind("orderId", orderId)
-                        .map((rs, ctx) -> Order.builder()
-                                .orderId(rs.getString("order_id"))
-                                .status(OrderStatus.valueOf(rs.getString("status")))
-                                .shippingDetails(
-                                        orderJsonMapper.toShippingDetails(
-                                                rs.getString("shipping_details")
-                                        )
-                                )
-                                .cartTotal(rs.getInt("total_amount"))
-                                .createdAt(
-                                        rs.getTimestamp("created_at").toLocalDateTime()
-                                )
-                                .build()
-                        )
-                        .findOne()
-        );
+    static OrderDao attach(Handle handle) {
+        return handle.attach(OrderDao.class);
     }
 }

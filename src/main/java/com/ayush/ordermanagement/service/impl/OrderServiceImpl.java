@@ -1,3 +1,4 @@
+
 package com.ayush.ordermanagement.service.impl;
 
 import com.ayush.ordermanagement.dao.OrderDao;
@@ -40,7 +41,9 @@ public class OrderServiceImpl implements OrderService {
     public CreateOrderResponse createOrder(CreateOrderRequest request) {
 
         if (request.getItems() == null || request.getItems().isEmpty()) {
-            throw new IllegalArgumentException("Order must contain at least one item");
+            throw new IllegalArgumentException(
+                    "Order must contain at least one item"
+            );
         }
 
         List<OrderItem> orderItems =
@@ -78,7 +81,9 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.getOrderById(orderId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Order not found: " + orderId)
+                        new IllegalArgumentException(
+                                "Order not found: " + orderId
+                        )
                 );
 
         List<OrderItem> items = orderItemDao.getOrderItems(orderId);

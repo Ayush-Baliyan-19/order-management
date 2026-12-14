@@ -1,88 +1,79 @@
+
 package com.ayush.ordermanagement.dao;
 
 import com.ayush.ordermanagement.domain.OrderItem.OrderItem;
 import com.ayush.ordermanagement.domain.OrderItem.ProductSnapshot;
-import com.ayush.ordermanagement.mapper.OrderJsonMapper;
-
-import lombok.RequiredArgsConstructor;
 import org.jdbi.v3.core.Handle;
-import org.jdbi.v3.core.Jdbi;
-import org.springframework.stereotype.Repository;
+import org.jdbi.v3.json.Json;
+import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
+import org.jdbi.v3.sqlobject.customizer.Bind;
+import org.jdbi.v3.sqlobject.statement.SqlQuery;
+import org.jdbi.v3.sqlobject.statement.SqlUpdate;
 
 import java.util.List;
 
-@Repository
-@RequiredArgsConstructor
-public class OrderItemDao {
+@RegisterBeanMapper(OrderItem.class)
+public interface OrderItemDao {
 
-    private final Jdbi jdbi;
-    private final OrderJsonMapper orderJsonMapper;
+    @SqlUpdate("""
+            INSERT INTO order_items (
+                order_id,
+                product_id,
+                quantity,
+                product_snapshot,
+                item_total
+            )
+            VALUES (
+                :orderId,
+                :productId,
+                :quantity,
+                :productSnapshot,
+                :itemTotal
+            )
+            """)
+    void createOrderItem(
+            @Bind("orderId") String orderId,
+            @Bind("productId") Integer productId,
+            @Bind("quantity") Integer quantity,
+            @Bind("productSnapshot") @Json ProductSnapshot productSnapshot,
+            @Bind("itemTotal") Integer itemTotal
+    );
 
-    public void createOrderItems(Handle handle, List<OrderItem> orderItems) {
-
+    default void createOrderItems(Handle handle, List<OrderItem> orderItems) {
         if (orderItems == null || orderItems.isEmpty()) {
             return;
         }
 
-        var batch = handle.prepareBatch("""
-        INSERT INTO order_items (
-            order_id,
-            product_id,
-            quantity,
-            product_snapshot,
-            item_total
-        )
-        VALUES (
-            :orderId,
-            :productId,
-            :quantity,
-            CAST(:productSnapshot AS JSON),
-            :itemTotal
-        )
-        """);
+        OrderItemDao dao = handle.attach(OrderItemDao.class);
 
         for (OrderItem item : orderItems) {
-            batch.bind("orderId", item.getOrderId())
-                    .bind("productId", item.getProductId())
-                    .bind("quantity", item.getQuantity())
-                    .bind("productSnapshot",
-                            orderJsonMapper.toProductSnapshotJson(item.getProductSnapshot()))
-                    .bind("itemTotal", item.getItemTotal())
-                    .add();
+            dao.createOrderItem(
+                    item.getOrderId(),
+                    item.getProductId(),
+                    item.getQuantity(),
+                    item.getProductSnapshot(),
+                    item.getItemTotal()
+            );
         }
-
-        batch.execute();
     }
-    public List<OrderItem> getOrderItems(String orderId) {
 
-        return jdbi.withHandle(handle ->
-                handle.createQuery("""
-                SELECT
-                    order_item_id,
-                    order_id,
-                    product_id,
-                    quantity,
-                    product_snapshot,
-                    item_total
-                FROM order_items
-                WHERE order_id = :orderId
-                ORDER BY order_item_id
-                """)
-                        .bind("orderId", orderId)
-                        .map((rs, ctx) -> OrderItem.builder()
-                                .orderItemId(rs.getInt("order_item_id"))
-                                .orderId(rs.getString("order_id"))
-                                .productId(rs.getInt("product_id"))
-                                .quantity(rs.getInt("quantity"))
-                                .productSnapshot(
-                                        orderJsonMapper.toProductSnapshot(
-                                                rs.getString("product_snapshot")
-                                        )
-                                )
-                                .itemTotal(rs.getInt("item_total"))
-                                .build()
-                        )
-                        .list()
-        );
+    @SqlQuery("""
+            SELECT
+                order_item_id AS orderItemId,
+                order_id AS orderId,
+                product_id AS productId,
+                quantity,
+                product_snapshot AS productSnapshot,
+                item_total AS itemTotal
+            FROM order_items
+            WHERE order_id = :orderId
+            ORDER BY order_item_id
+            """)
+    List<OrderItem> getOrderItems(
+            @Bind("orderId") String orderId
+    );
+
+    static OrderItemDao attach(Handle handle) {
+        return handle.attach(OrderItemDao.class);
     }
 }

@@ -24,6 +24,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
 	implementation 'org.jdbi:jdbi3-core:3.49.6'
 	implementation 'org.jdbi:jdbi3-sqlobject:3.49.6'
+	implementation 'org.jdbi:jdbi3-jackson2:3.49.6'
 
 	// MySQL JDBC driver
 	runtimeOnly 'com.mysql:mysql-connector-j'
